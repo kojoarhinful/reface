@@ -1,0 +1,29 @@
+# Fonts
+
+The fonts bundled with Reface belong to their creators and are used under
+each creator's own license. You can find each font's source and license at the
+links below.
+
+| Font | Source |
+| --- | --- |
+| Cascadia Code | https://github.com/microsoft/cascadia-code |
+| Commit Mono | https://github.com/eigilnikolajsen/commit-mono |
+| DM Mono | https://github.com/googlefonts/dm-mono |
+| Fira Code | https://github.com/tonsky/FiraCode |
+| Geist | https://github.com/vercel/geist-font |
+| Geist Mono | https://github.com/vercel/geist-font |
+| Google Sans Code | https://github.com/googlefonts/googlesans-code |
+| IBM Plex Mono | https://github.com/IBM/plex |
+| IBM Plex Sans | https://github.com/IBM/plex |
+| Inconsolata | https://github.com/googlefonts/inconsolata |
+| Instrument Sans | https://github.com/Instrument/instrument-sans |
+| Intel One Mono | https://github.com/intel/intel-one-mono |
+| Inter | https://github.com/rsms/inter |
+| JetBrains Mono | https://github.com/JetBrains/JetBrainsMono |
+| Manrope | https://github.com/sharanda/manrope |
+| Monaspace Neon | https://github.com/githubnext/monaspace |
+| Plus Jakarta Sans | https://github.com/tokotype/PlusJakartaSans |
+| Reddit Mono | https://github.com/reddit/redditsans |
+| Roboto Mono | https://github.com/googlefonts/RobotoMono |
+| Source Code Pro | https://github.com/adobe-fonts/source-code-pro |
+| Victor Mono | https://github.com/rubjo/victor-mono |

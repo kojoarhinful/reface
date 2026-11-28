@@ -1,0 +1,584 @@
+:root {
+	color-scheme: dark;
+	--bg: #1b1b1b;
+	--menu: #222;
+	--line: #343434;
+	--line2: #444;
+	--text: #ececec;
+	--soft: #b8b8b8;
+	--muted: #8b8b8b;
+	--accent: #6366f1;
+	--hov: #333;
+	--hov2: #303030;
+	--sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+* {
+	box-sizing: border-box;
+}
+
+/* .row sets display:flex, which would otherwise win over the hidden attribute */
+[hidden] {
+	display: none !important;
+}
+
+html,
+body {
+	margin: 0;
+	background: var(--menu);
+}
+
+body {
+	width: 340px;
+	padding: 0;
+	color: var(--text);
+	font-family: var(--sans);
+	font-size: 13px;
+	-webkit-font-smoothing: antialiased;
+}
+
+button,
+input {
+	font: inherit;
+	color: inherit;
+}
+
+button {
+	background: none;
+	border: 0;
+	padding: 0;
+	cursor: pointer;
+}
+
+/* the card: same background as the page behind it, so the rounded corners never show a second box */
+.popup {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+	padding: 14px;
+	background: var(--menu);
+	border: 1px solid var(--line2);
+	border-radius: 6px;
+}
+
+/* header: title, with a small status dot instead of a message */
+.head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+}
+
+h1 {
+	margin: 0;
+	font-size: 15px;
+	font-weight: 650;
+	letter-spacing: -0.015em;
+}
+
+.live {
+	display: inline-flex;
+	align-items: center;
+	gap: 7px;
+	color: var(--soft);
+	font-size: 12px;
+	white-space: nowrap;
+}
+
+/* a small check mark drawn with borders */
+.live i {
+	width: 4px;
+	height: 8px;
+	margin: -3px 1px 0 0;
+	border: solid #4ade80;
+	border-width: 0 1.6px 1.6px 0;
+	transform: rotate(45deg);
+}
+
+.live.off {
+	color: var(--muted);
+}
+
+.live.off i {
+	display: none;
+}
+
+/* text / code switch: one segmented control that also shows the current font */
+.targets {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 3px;
+	padding: 3px;
+	background: var(--bg);
+	border: 1px solid var(--line);
+	border-radius: 11px;
+}
+
+.target {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 2px;
+	min-width: 0;
+	padding: 7px 10px;
+	text-align: left;
+	border-radius: 8px;
+	transition:
+		background 0.15s ease,
+		box-shadow 0.15s ease;
+}
+
+.target:hover {
+	background: rgba(255, 255, 255, 0.03);
+}
+
+.target.act {
+	background: #2e2e2e;
+	box-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+}
+
+.target-label {
+	color: var(--muted);
+	font-size: 11.5px;
+}
+
+.target.act .target-label {
+	color: var(--soft);
+}
+
+.target-font {
+	max-width: 100%;
+	overflow: hidden;
+	color: var(--text);
+	font-size: 14px;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+/* each card shows its own role's weight */
+.target[data-tab="text"] .target-font {
+	font-weight: var(--text-weight, 400);
+}
+
+.target[data-tab="code"] .target-font {
+	font-weight: var(--code-weight, 400);
+}
+
+/* search: the original look */
+.search {
+	display: block;
+	width: 100%;
+	margin: 0;
+	padding: 9px 12px;
+	color: var(--text);
+	font-size: 14px;
+	background: var(--bg);
+	border: 1px solid var(--line2);
+	border-radius: 9px;
+	outline: 0;
+	transition: border-color 0.15s ease;
+}
+
+.search:hover {
+	border-color: #555;
+}
+
+.search:focus {
+	border-color: #6a6a6a;
+	box-shadow: none;
+}
+
+.search::placeholder {
+	color: var(--muted);
+}
+
+.search::-webkit-search-cancel-button {
+	display: none;
+}
+
+/* font list */
+.fonts {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	height: 196px;
+	margin: -2px -2px;
+	padding: 2px;
+	overflow-y: auto;
+}
+
+.fonts::-webkit-scrollbar {
+	width: 8px;
+}
+
+.fonts::-webkit-scrollbar-thumb {
+	background: var(--line2);
+	border: 2px solid var(--menu);
+	border-radius: 99px;
+}
+
+/* rows and the selected row: the original look */
+.row {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	flex: none;
+	width: 100%;
+	padding: 7px 10px;
+	color: var(--soft);
+	text-align: left;
+	border-radius: 7px;
+	transition:
+		background 0.15s ease,
+		color 0.15s ease,
+		box-shadow 0.15s ease;
+}
+
+.row:hover,
+.row.act {
+	color: var(--text);
+	background: var(--hov2);
+}
+
+.row.act {
+	box-shadow: inset 0 0 0 1px var(--line2);
+}
+
+.row-text {
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	gap: 1px;
+	min-width: 0;
+}
+
+.row-name {
+	overflow: hidden;
+	font-size: 14px;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+/* only the selected row previews the active role's weight; nothing else reloads */
+.row.act .row-name {
+	font-weight: var(--row-weight, 400);
+}
+
+.row-sub {
+	overflow: hidden;
+	color: var(--muted);
+	font-size: 11.5px;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.row-sub:empty {
+	display: none;
+}
+
+/* quiet label showing Mono, Sans or Serif on the Text tab */
+.row-kind {
+	flex: none;
+	max-width: 45%;
+	overflow: hidden;
+	color: var(--muted);
+	font-family: var(--sans);
+	font-size: 11.5px;
+	text-overflow: ellipsis;
+	text-transform: capitalize;
+	white-space: nowrap;
+}
+
+.row-kind:empty {
+	display: none;
+}
+
+.row.act .row-kind {
+	color: var(--soft);
+}
+
+.none {
+	margin: auto;
+	padding: 10px;
+	color: var(--muted);
+	font-size: 12.5px;
+}
+
+/* size and weight: a label on top, the control under it */
+.controls {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+}
+
+.group {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+}
+
+.group-label {
+	padding-left: 2px;
+	color: var(--soft);
+	font-size: 12px;
+}
+
+.field {
+	position: relative;
+	display: flex;
+	align-items: center;
+	height: 38px;
+	overflow: hidden;
+	background: var(--bg);
+	border: 1px solid var(--line);
+	border-radius: 10px;
+}
+
+.field-value {
+	position: relative;
+	z-index: 2;
+	margin-left: auto;
+	padding-right: 14px;
+	color: var(--text);
+	font-size: 13px;
+	font-variant-numeric: tabular-nums;
+	pointer-events: none;
+}
+
+/* the slider is the row itself: a filled bar with a grip near its edge */
+.track {
+	position: absolute;
+	inset: 0;
+	display: block;
+}
+
+/* faint dots on the empty part */
+.track::before {
+	position: absolute;
+	top: 0;
+	bottom: 0;
+	left: 24px;
+	right: 56px;
+	content: "";
+	background:
+		radial-gradient(circle at 50% 50%, #4c4c4c 1.4px, transparent 1.9px) center
+		/ 26px 100% repeat-x;
+	pointer-events: none;
+}
+
+/* the fill uses the same color as the selected font row; it ends exactly at the grip */
+.track::after {
+	position: absolute;
+	top: 0;
+	bottom: 0;
+	left: 0;
+	width: calc(18px + (100% - 18px) * var(--ratio, 0.4));
+	content: "";
+	background: var(--hov2);
+	box-shadow: inset 0 0 0 1px var(--line2);
+	border-radius: 9px;
+	pointer-events: none;
+}
+
+.track input {
+	position: relative;
+	z-index: 1;
+	display: block;
+	width: 100%;
+	height: 36px;
+	margin: 0;
+	background: none;
+	cursor: ew-resize;
+	-webkit-appearance: none;
+	appearance: none;
+}
+
+.track input::-webkit-slider-runnable-track {
+	height: 36px;
+	background: transparent;
+}
+
+.track input::-webkit-slider-thumb {
+	width: 18px;
+	height: 36px;
+	background:
+		linear-gradient(var(--muted), var(--muted)) center / 3px 14px no-repeat;
+	border: 0;
+	border-radius: 9px;
+	-webkit-appearance: none;
+	appearance: none;
+}
+
+.track input:not(:disabled):hover::-webkit-slider-thumb,
+.track input:not(:disabled):active::-webkit-slider-thumb {
+	background:
+		linear-gradient(var(--text), var(--text)) center / 3px 14px no-repeat;
+}
+
+.track input::-moz-range-track {
+	height: 36px;
+	background: transparent;
+}
+
+.track input::-moz-range-thumb {
+	width: 18px;
+	height: 36px;
+	background:
+		linear-gradient(var(--muted), var(--muted)) center / 3px 14px no-repeat;
+	border: 0;
+	border-radius: 9px;
+}
+
+.track input:not(:disabled):hover::-moz-range-thumb,
+.track input:not(:disabled):active::-moz-range-thumb {
+	background:
+		linear-gradient(var(--text), var(--text)) center / 3px 14px no-repeat;
+}
+
+.track input:disabled {
+	cursor: not-allowed;
+}
+
+/* no font picked: the size row dims */
+#sizeBlock {
+	transition: opacity 0.2s ease;
+}
+
+#sizeBlock.off {
+	opacity: 0.45;
+}
+
+/* weight: compact segmented control with a sliding highlight */
+.group.inline {
+	flex-direction: row;
+	align-items: center;
+	justify-content: space-between;
+}
+
+.group.inline .group-label {
+	font-size: 12.5px;
+}
+
+.field.weight {
+	height: auto;
+	padding: 3px;
+}
+
+.seg {
+	position: relative;
+	display: flex;
+}
+
+.seg button {
+	position: relative;
+	z-index: 1;
+	padding: 6px 14px;
+	color: var(--muted);
+	font-size: 12.5px;
+	font-weight: 500;
+	border-radius: 7px;
+	transition: color 0.2s ease;
+}
+
+.seg button:hover,
+.seg button.act {
+	color: var(--text);
+}
+
+.seg-pill {
+	position: absolute;
+	top: 0;
+	bottom: 0;
+	left: 0;
+	width: 0;
+	background: var(--hov2);
+	box-shadow: inset 0 0 0 1px var(--line2);
+	border-radius: 7px;
+}
+
+.seg.ready .seg-pill {
+	transition:
+		transform 0.22s cubic-bezier(0.4, 0, 0.2, 1),
+		width 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* footer: credit, error message, reset */
+.foot {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	min-height: 24px;
+}
+
+.credit {
+	color: var(--soft);
+	font-size: 12px;
+	text-decoration: underline;
+	text-underline-offset: 2px;
+	transition: color 0.15s ease;
+}
+
+.credit:hover {
+	color: var(--text);
+}
+
+.status {
+	display: none;
+	flex: 1;
+	min-width: 0;
+	color: #f87171;
+	font-size: 12px;
+	text-align: right;
+}
+
+.status.show {
+	display: block;
+}
+
+#reset {
+	margin-left: auto;
+	padding: 6px 14px;
+	color: var(--text);
+	font-size: 12.5px;
+	font-weight: 500;
+	background: var(--hov2);
+	border: 1px solid var(--line2);
+	border-radius: 8px;
+	transition:
+		background 0.15s ease,
+		border-color 0.15s ease,
+		opacity 0.15s ease;
+}
+
+.status.show + #reset {
+	margin-left: 0;
+}
+
+#reset:hover {
+	background: var(--hov);
+	border-color: #555;
+}
+
+#reset:disabled {
+	opacity: 0.4;
+	pointer-events: none;
+}
+
+button:focus-visible,
+.credit:focus-visible {
+	outline: 2px solid var(--accent);
+	outline-offset: 2px;
+}
+
+.track input:focus-visible {
+	outline: 2px solid var(--accent);
+	outline-offset: -3px;
+	border-radius: 10px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	* {
+		transition: none !important;
+		animation: none !important;
+	}
+}

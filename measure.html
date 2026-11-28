@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Font metrics</title>
+    <style>
+      body {
+        margin: 24px;
+        color: #1c1c1e;
+        background: #fff;
+        font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      }
+
+      h1 {
+        margin: 0 0 4px;
+        font-size: 18px;
+      }
+
+      p {
+        max-width: 70ch;
+        margin: 0 0 16px;
+        color: #555;
+      }
+
+      code {
+        font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      }
+
+      pre {
+        padding: 12px;
+        overflow: auto;
+        background: #f4f4f5;
+        border-radius: 8px;
+      }
+
+      table {
+        margin-top: 20px;
+        border-collapse: collapse;
+        font-variant-numeric: tabular-nums;
+      }
+
+      th,
+      td {
+        padding: 5px 10px;
+        text-align: right;
+        border-bottom: 1px solid #e4e4e7;
+      }
+
+      th:first-child,
+      td:first-child {
+        text-align: left;
+      }
+
+      th {
+        color: #555;
+        font-weight: 600;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Font metrics</h1>
+    <p>
+      Measures every bundled font at 100px and compares it with the system sans
+      and mono stacks. Open this file from the project root, or run it with
+      headless Chromium. <code>#out</code> holds the JSON used for size-adjust
+      measurements.
+    </p>
+
+    <pre id="out">measuring...</pre>
+    <div id="table"></div>
+
+    <script>
+      // same order as src/fonts/manifest.ts.
+      const FONTS = [
+        "geist-mono",
+        "google-sans-code",
+        "reddit-mono",
+        "jetbrains-mono",
+        "fira-code",
+        "cascadia-code",
+        "source-code-pro",
+        "ibm-plex-mono",
+        "commit-mono",
+        "monaspace-neon",
+        "victor-mono",
+        "inconsolata",
+        "roboto-mono",
+        "dm-mono",
+        "intel-one-mono",
+        "inter",
+        "geist",
+        "ibm-plex-sans",
+        "manrope",
+        "instrument-sans",
+        "plus-jakarta-sans",
+      ];
+
+      const SANS =
+        '-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif';
+      const MONO =
+        'ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", Menlo, monospace';
+
+      // one face per font, loaded from the project's public folder.
+      const faces = FONTS.map(
+        (id) => `
+          @font-face {
+            font-family: "m-${id}";
+            src: url("public/fonts/${id}-400.woff2") format("woff2");
+            font-weight: 400;
+          }
+        `,
+      ).join("");
+
+      const style = document.createElement("style");
+      style.textContent = faces;
+      document.head.append(style);
+
+      // see how big a font looks at 100px.
+      function measure(ctx, font) {
+        ctx.font = font;
+        const x = ctx.measureText("x");
+        const cap = ctx.measureText("H");
+        const text = ctx.measureText(
+          "The quick brown fox jumps over the lazy dog",
+        );
+        return {
+          x: x.actualBoundingBoxAscent,
+          cap: cap.actualBoundingBoxAscent,
+          w: text.width,
+          lineA: x.fontBoundingBoxAscent,
+          lineD: x.fontBoundingBoxDescent,
+        };
+      }
+
+      // how much to scale a font so it matches the reference, in percent.
+      function scale(reference, value) {
+        return ((reference / value) * 100).toFixed(1);
+      }
+
+      function renderTable(refs, out) {
+        const rows = FONTS.map((id) => {
+          const m = out[id];
+          return `<tr>
+            <td>${id}</td>
+            <td>${m.x}</td>
+            <td>${m.cap}</td>
+            <td>${Math.round(m.w)}</td>
+            <td>${scale(refs.sans.x, m.x)}</td>
+            <td>${scale(refs.sans.cap, m.cap)}</td>
+          </tr>`;
+        }).join("");
+
+        document.getElementById("table").innerHTML = `
+          <table>
+            <thead>
+              <tr>
+                <th>Font</th>
+                <th>x-height</th>
+                <th>cap height</th>
+                <th>width</th>
+                <th>x vs sans</th>
+                <th>cap vs sans</th>
+              </tr>
+            </thead>
+            <tbody>${rows}</tbody>
+          </table>
+        `;
+      }
+
+      async function main() {
+        await document.fonts.ready;
+        for (const id of FONTS) {
+          await document.fonts.load(`100px "m-${id}"`);
+        }
+
+        const ctx = document.createElement("canvas").getContext("2d");
+        const refs = {
+          sans: measure(ctx, `100px ${SANS}`),
+          mono: measure(ctx, `100px ${MONO}`),
+        };
+
+        const out = {};
+        for (const id of FONTS) {
+          out[id] = measure(ctx, `100px "m-${id}"`);
+        }
+
+        // dump the json before the table so headless runs can just grab it.
+        document.getElementById("out").textContent = JSON.stringify({
+          refs,
+          out,
+        });
+        renderTable(refs, out);
+      }
+
+      void main();
+    </script>
+  </body>
+</html>
