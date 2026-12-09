@@ -1,0 +1,244 @@
+---
+import "../styles/global.css";
+
+const title = "Reface";
+const description = "Pick a font once and GitHub uses it everywhere.";
+const repo = "https://github.com/kojoarhinful/reface";
+const firefox = "https://addons.mozilla.org/addon/reface/";
+const year = new Date().getFullYear();
+
+const fonts = [
+  "Cascadia Code", "Commit Mono", "DM Mono", "Fira Code", "Geist", "Geist Mono",
+  "Google Sans Code", "IBM Plex Mono", "IBM Plex Sans", "Inconsolata",
+  "Instrument Sans", "Intel One Mono", "Inter", "JetBrains Mono", "Manrope",
+  "Monaspace Neon", "Plus Jakarta Sans", "Reddit Mono", "Roboto Mono",
+  "Source Code Pro", "Victor Mono",
+];
+
+const sans = new Set(["Geist", "IBM Plex Sans", "Instrument Sans", "Inter", "Manrope", "Plus Jakarta Sans"]);
+
+// not on google fonts, loaded from fontsource instead
+const external = ["Commit Mono", "Monaspace Neon"];
+
+const families = [
+  "Caveat:wght@600",
+  ...fonts
+    .filter((n) => !external.includes(n))
+    .map((n) => n.replace(/ /g, "+") + (n === "Geist" ? ":wght@400;500" : ":wght@500")),
+];
+const googleHref = `https://fonts.googleapis.com/css2?family=${families.join("&family=")}&display=swap`;
+const fontsourceHref = (n) => `https://cdn.jsdelivr.net/npm/@fontsource/${n.toLowerCase().replace(/ /g, "-")}/500.css`;
+
+// same seed every build, so the wall always looks the same
+let seed = 11;
+const rnd = () => {
+  seed = (seed * 9301 + 49297) % 233280;
+  return seed / 233280;
+};
+
+const wall = fonts.map((name) => {
+  const size = 24 + Math.round(rnd() * 12);
+  const alpha = (0.5 + rnd() * 0.45).toFixed(2);
+  const dx = Math.round((rnd() - 0.5) * 60);
+  const dy = Math.round((rnd() - 0.5) * 20);
+  const rot = ((rnd() - 0.5) * 7).toFixed(1);
+  const kind = sans.has(name) ? "sans-serif" : "monospace";
+  return {
+    name,
+    style: `font-family:'${name}', ${kind};--fs:${size}px;color:rgba(236,236,236,${alpha});--dx:${dx}px;--dy:${dy}px;--r:${rot}deg`,
+  };
+});
+---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{title}</title>
+<meta name="description" content={description}>
+<meta name="theme-color" content="#1b1b1b">
+<meta property="og:title" content={title}>
+<meta property="og:description" content={description}>
+<meta property="og:type" content="website">
+<link rel="icon" type="image/png" href="icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href={googleHref} rel="stylesheet">
+<!-- these two aren't on google fonts. if they fail, use @font-face with our own woff2 files. -->
+{external.map((n) => <link href={fontsourceHref(n)} rel="stylesheet" />)}
+</head>
+<body>
+
+<!-- cursor effect
+<canvas id="trail" aria-hidden="true"></canvas>
+-->
+
+<section class="hero">
+  <a class="brand" href={import.meta.env.BASE_URL}>{title}</a>
+  <div class="content">
+    <h1>Make GitHub look the way you want.</h1>
+    <p class="lede">A small extension that changes the font of GitHub.</p>
+    <div class="actions">
+      <span class="chrome">
+        <a class="pill light" href={repo} target="_blank" rel="noopener" aria-describedby="chrome-note">Add to Chrome</a>
+        <span class="tip" id="chrome-note" role="tooltip">Not in the Chrome Web Store yet. Get it from GitHub.</span>
+      </span>
+      <a class="pill" href={firefox} target="_blank" rel="noopener">Get it for Firefox</a>
+    </div>
+    <p class="note"><span class="star">*</span>Not affiliated with GitHub.</p>
+    <button class="more" id="more" type="button" aria-expanded="false" aria-controls="story">
+      <span class="label">Read more</span>
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg>
+    </button>
+  </div>
+</section>
+
+<section class="story" id="story">
+  <div class="col">
+    <h2>GitHub, in the font you like using.</h2>
+    <p>The popup is all you need. Set your fonts once and they stay with you across GitHub pages and visits.</p>
+    <ul>
+      <li>{fonts.length} fonts, bundled with the extension.</li>
+      <li>Separate text and code fonts, each with its own weight and size.</li>
+      <li>Works on github.com and gist.github.com, even when a page updates without a reload.</li>
+      <li>Runs on Chrome, Firefox, and browsers built on them, like Brave and Zen.</li>
+      <li>Source available, so you can clone it and run it on your own computer. More fonts are on the way.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="signoff">
+  <a class="made" href="https://github.com/kojoarhinful"><span class="by">Made by</span><span class="sig">Bismark</span></a>
+  <p class="oss"><a href={repo}>Contribute on GitHub.</a></p>
+</section>
+
+<p class="license">These are the current fonts on it, under their creators' licenses.</p>
+
+<div class="wall" id="wall" aria-hidden="true">
+  {wall.map((f) => <span style={f.style}>{f.name}</span>)}
+</div>
+
+<footer>
+  <p>© {year}.</p>
+  <p>Developed and maintained by Bismark Kojo Arhinful.</p>
+  <p><a href={repo + "/blob/main/LICENSE"}>Read the license</a>.</p>
+</footer>
+
+<script>
+  const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // fade the font names in as they scroll into view
+  const io =
+    !calm && "IntersectionObserver" in window
+      ? new IntersectionObserver(
+          (entries) => {
+            const vis = entries.filter((e) => e.isIntersecting);
+            for (let i = vis.length - 1; i > 0; i--) {
+              const j = Math.floor(Math.random() * (i + 1));
+              [vis[i], vis[j]] = [vis[j], vis[i]];
+            }
+            vis.forEach((e, i) => {
+              e.target.style.setProperty("--delay", Math.round(i * 130 + Math.random() * 140) + "ms");
+              e.target.classList.add("in");
+            });
+            entries.forEach((e) => {
+              if (!e.isIntersecting) e.target.classList.remove("in");
+            });
+          },
+          { threshold: 0.5, rootMargin: "0px 0px -6% 0px" },
+        )
+      : null;
+
+  document.querySelectorAll("#wall span").forEach((el) => {
+    if (io) io.observe(el);
+    else el.classList.add("in");
+  });
+
+  // read more / read less
+  const more = document.getElementById("more");
+  const story = document.getElementById("story");
+  more.addEventListener("click", () => {
+    const open = story.classList.toggle("open");
+    more.setAttribute("aria-expanded", open);
+    more.querySelector(".label").textContent = open ? "Read less" : "Read more";
+    if (open) {
+      setTimeout(() => {
+        story.scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "start" });
+      }, 120);
+    }
+  });
+
+  /*
+  small squares behind the cursor that fade out in steps
+  (function () {
+    if (calm) return;
+
+    var canvas = document.getElementById("trail");
+    var ctx = canvas.getContext("2d");
+    var CELL = 14;            // square size
+    var DECAY = 0.028;        // fade speed
+    var STEPS = 6;            // fade levels, keeps it blocky
+    var COLOR = "255,106,26"; // same orange as --accent
+    var cells = new Map();    // "x,y" -> alpha
+    var w = 0, h = 0, dpr = 1, running = false;
+    var lastX = null, lastY = null;
+
+    function resize() {
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      w = window.innerWidth; h = window.innerHeight;
+      canvas.width = w * dpr; canvas.height = h * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    resize();
+    window.addEventListener("resize", resize);
+
+    function mark(cx, cy, a) {
+      var key = cx + "," + cy;
+      if (a > (cells.get(key) || 0)) cells.set(key, a);
+    }
+
+    function stamp(x, y) {
+      var cx = Math.floor(x / CELL), cy = Math.floor(y / CELL);
+      mark(cx, cy, 1);
+      // now and then drop a loose square next to the path
+      if (Math.random() < 0.35) {
+        mark(cx + Math.floor(Math.random() * 3) - 1, cy + Math.floor(Math.random() * 3) - 1, 0.55 + Math.random() * 0.25);
+      }
+    }
+
+    window.addEventListener("pointermove", function (e) {
+      var x = e.clientX, y = e.clientY;
+      if (lastX === null) { lastX = x; lastY = y; }
+      var dx = x - lastX, dy = y - lastY;
+      var n = Math.max(1, Math.ceil(Math.sqrt(dx * dx + dy * dy) / (CELL * 0.6)));
+      for (var i = 1; i <= n; i++) stamp(lastX + dx * i / n, lastY + dy * i / n);
+      lastX = x; lastY = y;
+      start();
+    }, { passive: true });
+    document.addEventListener("pointerleave", function () { lastX = lastY = null; });
+
+    function frame() {
+      ctx.clearRect(0, 0, w, h);
+      cells.forEach(function (a, key) {
+        a -= DECAY;
+        if (a <= 0) { cells.delete(key); return; }
+        cells.set(key, a);
+        var level = Math.ceil(a * STEPS) / STEPS; // snap to a step
+        var p = key.split(",");
+        ctx.fillStyle = "rgba(" + COLOR + "," + level.toFixed(2) + ")";
+        ctx.fillRect(p[0] * CELL, p[1] * CELL, CELL - 2, CELL - 2);
+      });
+      if (cells.size) requestAnimationFrame(frame);
+      else running = false;
+    }
+
+    function start() {
+      if (running) return;
+      running = true;
+      requestAnimationFrame(frame);
+    }
+  })();
+  */
+</script>
+</body>
+</html>
