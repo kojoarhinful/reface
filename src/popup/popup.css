@@ -1,23 +1,26 @@
 :root {
 	color-scheme: dark;
-	--bg: #1b1b1b;
-	--menu: #222;
-	--line: #343434;
-	--line2: #444;
+	--panel: #232323;
+	--field: #333;
+	--pop: #2e2e2e;
+	--pop-line: #404040;
+	--search: #3d3d3d;
+	--hov: #3f3f3f;
+	--sel: #4a4a4a;
+	--line: #3a3a3a;
 	--text: #ececec;
-	--soft: #b8b8b8;
-	--muted: #8b8b8b;
-	--accent: #6366f1;
-	--hov: #333;
-	--hov2: #303030;
-	--sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+	--soft: #bdbdbd;
+	--muted: #8f8f8f;
+	--blue: #4a8cff;
+	--sans:
+		"DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+	--logo: "Syne Mono", ui-monospace, Menlo, monospace;
 }
 
 * {
 	box-sizing: border-box;
 }
 
-/* .row sets display:flex, which would otherwise win over the hidden attribute */
 [hidden] {
 	display: none !important;
 }
@@ -25,12 +28,11 @@
 html,
 body {
 	margin: 0;
-	background: var(--menu);
+	background: var(--panel);
 }
 
 body {
 	width: 340px;
-	padding: 0;
 	color: var(--text);
 	font-family: var(--sans);
 	font-size: 13px;
@@ -50,18 +52,17 @@ button {
 	cursor: pointer;
 }
 
-/* the card: same background as the page behind it, so the rounded corners never show a second box */
 .popup {
 	display: flex;
 	flex-direction: column;
-	gap: 10px;
-	padding: 14px;
-	background: var(--menu);
-	border: 1px solid var(--line2);
+	gap: 14px;
+	padding: 16px;
+	background: var(--panel);
+	border: 1px solid var(--line);
 	border-radius: 6px;
 }
 
-/* header: title, with a small status dot instead of a message */
+/* header: the logo is Syne Mono */
 .head {
 	display: flex;
 	align-items: center;
@@ -71,9 +72,11 @@ button {
 
 h1 {
 	margin: 0;
-	font-size: 15px;
-	font-weight: 650;
-	letter-spacing: -0.015em;
+	font-family: var(--logo);
+	font-size: 20px;
+	font-weight: 400;
+	letter-spacing: 0;
+	line-height: 1.2;
 }
 
 .live {
@@ -85,7 +88,6 @@ h1 {
 	white-space: nowrap;
 }
 
-/* a small check mark drawn with borders */
 .live i {
 	width: 4px;
 	height: 8px;
@@ -103,15 +105,11 @@ h1 {
 	display: none;
 }
 
-/* text / code switch: one segmented control that also shows the current font */
+/* text / code: two filled tiles, the active one is the lighter gray */
 .targets {
 	display: grid;
 	grid-template-columns: 1fr 1fr;
-	gap: 3px;
-	padding: 3px;
-	background: var(--bg);
-	border: 1px solid var(--line);
-	border-radius: 11px;
+	gap: 8px;
 }
 
 .target {
@@ -120,21 +118,19 @@ h1 {
 	align-items: flex-start;
 	gap: 2px;
 	min-width: 0;
-	padding: 7px 10px;
+	padding: 8px 12px;
 	text-align: left;
-	border-radius: 8px;
-	transition:
-		background 0.15s ease,
-		box-shadow 0.15s ease;
+	background: var(--field);
+	border-radius: 10px;
+	transition: background 0.15s ease;
 }
 
 .target:hover {
-	background: rgba(255, 255, 255, 0.03);
+	background: var(--hov);
 }
 
 .target.act {
-	background: #2e2e2e;
-	box-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+	background: var(--sel);
 }
 
 .target-label {
@@ -155,7 +151,6 @@ h1 {
 	white-space: nowrap;
 }
 
-/* each card shows its own role's weight */
 .target[data-tab="text"] .target-font {
 	font-weight: var(--text-weight, 400);
 }
@@ -164,28 +159,117 @@ h1 {
 	font-weight: var(--code-weight, 400);
 }
 
-/* search: the original look */
+/* property rows: muted label left, filled field right */
+.props {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+}
+
+.prop {
+	display: flex;
+	align-items: flex-start;
+	gap: 10px;
+}
+
+.group-label {
+	flex: none;
+	width: 84px;
+	color: var(--muted);
+	font-size: 13px;
+	line-height: 38px;
+	white-space: nowrap;
+}
+
+.drop {
+	flex: 1;
+	min-width: 0;
+}
+
+.select {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+	width: 100%;
+	height: 38px;
+	padding: 0 12px 0 14px;
+	color: var(--text);
+	font-size: 14px;
+	text-align: left;
+	background: var(--field);
+	border-radius: 10px;
+	transition: background 0.15s ease;
+}
+
+.select:hover,
+.select[aria-expanded="true"] {
+	background: var(--hov);
+}
+
+.select span {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.select svg {
+	flex: none;
+	color: var(--soft);
+	transition: transform 0.15s ease;
+}
+
+.select[aria-expanded="true"] svg {
+	transform: rotate(180deg);
+}
+
+/* the opened lists float over the card, same width as the field they open from */
+.drop {
+	position: relative;
+}
+
+.picker,
+.seg {
+	position: absolute;
+	top: calc(100% + 6px);
+	left: 0;
+	right: 0;
+	z-index: 20;
+	display: none;
+	flex-direction: column;
+	background: var(--pop);
+	border: 1px solid var(--pop-line);
+	border-radius: 12px;
+	box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
+}
+
+.picker.open,
+.seg.open {
+	display: flex;
+}
+
+/* height is set by ui.ts to fit inside the card; 190px is only the fallback */
+.picker {
+	gap: 4px;
+	height: 190px;
+	padding: 5px;
+}
+
 .search {
 	display: block;
 	width: 100%;
 	margin: 0;
-	padding: 9px 12px;
+	flex: none;
+	padding: 6px 12px 6px 34px;
 	color: var(--text);
-	font-size: 14px;
-	background: var(--bg);
-	border: 1px solid var(--line2);
-	border-radius: 9px;
+	font-size: 13.5px;
+	line-height: 20px;
+	background: var(--search)
+		url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%238f8f8f' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-3.5-3.5'/%3E%3C/svg%3E")
+		no-repeat 12px center;
+	border: 0;
+	border-radius: 10px;
 	outline: 0;
-	transition: border-color 0.15s ease;
-}
-
-.search:hover {
-	border-color: #555;
-}
-
-.search:focus {
-	border-color: #6a6a6a;
-	box-shadow: none;
 }
 
 .search::placeholder {
@@ -196,14 +280,16 @@ h1 {
 	display: none;
 }
 
-/* font list */
+.search:focus-visible {
+	box-shadow: 0 0 0 1.5px var(--blue);
+}
+
 .fonts {
 	display: flex;
 	flex-direction: column;
 	gap: 2px;
-	height: 196px;
-	margin: -2px -2px;
-	padding: 2px;
+	flex: 1;
+	min-height: 0;
 	overflow-y: auto;
 }
 
@@ -212,12 +298,12 @@ h1 {
 }
 
 .fonts::-webkit-scrollbar-thumb {
-	background: var(--line2);
-	border: 2px solid var(--menu);
+	background: #555;
+	border: 2px solid var(--pop);
 	border-radius: 99px;
 }
 
-/* rows and the selected row: the original look */
+/* rows: hover and selected are the lighter gray, selected also gets the blue check */
 .row {
 	display: flex;
 	align-items: center;
@@ -227,21 +313,32 @@ h1 {
 	padding: 7px 10px;
 	color: var(--soft);
 	text-align: left;
-	border-radius: 7px;
+	border-radius: 8px;
 	transition:
-		background 0.15s ease,
-		color 0.15s ease,
-		box-shadow 0.15s ease;
+		background 0.12s ease,
+		color 0.12s ease;
 }
 
-.row:hover,
+.row:hover {
+	color: var(--text);
+	background: var(--hov);
+}
+
 .row.act {
 	color: var(--text);
-	background: var(--hov2);
+	background: var(--sel);
 }
 
-.row.act {
-	box-shadow: inset 0 0 0 1px var(--line2);
+.row.act::after,
+.seg button.act::after {
+	flex: none;
+	width: 5px;
+	height: 10px;
+	margin: -3px 6px 0 4px;
+	content: "";
+	border: solid var(--blue);
+	border-width: 0 2px 2px 0;
+	transform: rotate(45deg);
 }
 
 .row-text {
@@ -254,12 +351,11 @@ h1 {
 
 .row-name {
 	overflow: hidden;
-	font-size: 14px;
+	font-size: 13.5px;
 	text-overflow: ellipsis;
 	white-space: nowrap;
 }
 
-/* only the selected row previews the active role's weight; nothing else reloads */
 .row.act .row-name {
 	font-weight: var(--row-weight, 400);
 }
@@ -276,7 +372,6 @@ h1 {
 	display: none;
 }
 
-/* quiet label showing Mono, Sans or Serif on the Text tab */
 .row-kind {
 	flex: none;
 	max-width: 45%;
@@ -294,7 +389,7 @@ h1 {
 }
 
 .row.act .row-kind {
-	color: var(--soft);
+	display: none;
 }
 
 .none {
@@ -304,33 +399,50 @@ h1 {
 	font-size: 12.5px;
 }
 
-/* size and weight: a label on top, the control under it */
-.controls {
-	display: flex;
-	flex-direction: column;
-	gap: 12px;
+/* weight options */
+.seg {
+	gap: 2px;
+	padding: 5px;
 }
 
-.group {
-	display: flex;
-	flex-direction: column;
-	gap: 6px;
+.seg-pill {
+	display: none;
 }
 
-.group-label {
-	padding-left: 2px;
+.seg button {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	padding: 7px 10px;
 	color: var(--soft);
-	font-size: 12px;
+	font-size: 13.5px;
+	text-align: left;
+	border-radius: 8px;
+	transition:
+		background 0.12s ease,
+		color 0.12s ease;
 }
 
+.seg button:hover {
+	color: var(--text);
+	background: var(--hov);
+}
+
+.seg button.act {
+	color: var(--text);
+	background: var(--sel);
+}
+
+/* size: the slider field */
 .field {
 	position: relative;
 	display: flex;
+	flex: 1;
 	align-items: center;
 	height: 38px;
+	min-width: 0;
 	overflow: hidden;
-	background: var(--bg);
-	border: 1px solid var(--line);
+	background: var(--field);
 	border-radius: 10px;
 }
 
@@ -345,14 +457,12 @@ h1 {
 	pointer-events: none;
 }
 
-/* the slider is the row itself: a filled bar with a grip near its edge */
 .track {
 	position: absolute;
 	inset: 0;
 	display: block;
 }
 
-/* faint dots on the empty part */
 .track::before {
 	position: absolute;
 	top: 0;
@@ -361,12 +471,11 @@ h1 {
 	right: 56px;
 	content: "";
 	background:
-		radial-gradient(circle at 50% 50%, #4c4c4c 1.4px, transparent 1.9px) center
+		radial-gradient(circle at 50% 50%, #5a5a5a 1.4px, transparent 1.9px) center
 		/ 26px 100% repeat-x;
 	pointer-events: none;
 }
 
-/* the fill uses the same color as the selected font row; it ends exactly at the grip */
 .track::after {
 	position: absolute;
 	top: 0;
@@ -374,9 +483,8 @@ h1 {
 	left: 0;
 	width: calc(18px + (100% - 18px) * var(--ratio, 0.4));
 	content: "";
-	background: var(--hov2);
-	box-shadow: inset 0 0 0 1px var(--line2);
-	border-radius: 9px;
+	background: var(--sel);
+	border-radius: 10px;
 	pointer-events: none;
 }
 
@@ -401,8 +509,7 @@ h1 {
 .track input::-webkit-slider-thumb {
 	width: 18px;
 	height: 36px;
-	background:
-		linear-gradient(var(--muted), var(--muted)) center / 3px 14px no-repeat;
+	background: linear-gradient(#a0a0a0, #a0a0a0) center / 3px 14px no-repeat;
 	border: 0;
 	border-radius: 9px;
 	-webkit-appearance: none;
@@ -423,8 +530,7 @@ h1 {
 .track input::-moz-range-thumb {
 	width: 18px;
 	height: 36px;
-	background:
-		linear-gradient(var(--muted), var(--muted)) center / 3px 14px no-repeat;
+	background: linear-gradient(#a0a0a0, #a0a0a0) center / 3px 14px no-repeat;
 	border: 0;
 	border-radius: 9px;
 }
@@ -439,7 +545,6 @@ h1 {
 	cursor: not-allowed;
 }
 
-/* no font picked: the size row dims */
 #sizeBlock {
 	transition: opacity 0.2s ease;
 }
@@ -448,66 +553,14 @@ h1 {
 	opacity: 0.45;
 }
 
-/* weight: compact segmented control with a sliding highlight */
-.group.inline {
-	flex-direction: row;
-	align-items: center;
-	justify-content: space-between;
-}
-
-.group.inline .group-label {
-	font-size: 12.5px;
-}
-
-.field.weight {
-	height: auto;
-	padding: 3px;
-}
-
-.seg {
-	position: relative;
-	display: flex;
-}
-
-.seg button {
-	position: relative;
-	z-index: 1;
-	padding: 6px 14px;
-	color: var(--muted);
-	font-size: 12.5px;
-	font-weight: 500;
-	border-radius: 7px;
-	transition: color 0.2s ease;
-}
-
-.seg button:hover,
-.seg button.act {
-	color: var(--text);
-}
-
-.seg-pill {
-	position: absolute;
-	top: 0;
-	bottom: 0;
-	left: 0;
-	width: 0;
-	background: var(--hov2);
-	box-shadow: inset 0 0 0 1px var(--line2);
-	border-radius: 7px;
-}
-
-.seg.ready .seg-pill {
-	transition:
-		transform 0.22s cubic-bezier(0.4, 0, 0.2, 1),
-		width 0.22s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-/* footer: credit, error message, reset */
+/* footer sits right under the controls */
 .foot {
 	display: flex;
 	align-items: center;
 	gap: 10px;
 	min-height: 24px;
+	padding-top: 12px;
+	border-top: 1px solid var(--line);
 }
 
 .credit {
@@ -537,16 +590,14 @@ h1 {
 
 #reset {
 	margin-left: auto;
-	padding: 6px 14px;
+	padding: 7px 14px;
 	color: var(--text);
 	font-size: 12.5px;
 	font-weight: 500;
-	background: var(--hov2);
-	border: 1px solid var(--line2);
-	border-radius: 8px;
+	background: var(--field);
+	border-radius: 9px;
 	transition:
 		background 0.15s ease,
-		border-color 0.15s ease,
 		opacity 0.15s ease;
 }
 
@@ -555,8 +606,7 @@ h1 {
 }
 
 #reset:hover {
-	background: var(--hov);
-	border-color: #555;
+	background: var(--sel);
 }
 
 #reset:disabled {
@@ -566,12 +616,12 @@ h1 {
 
 button:focus-visible,
 .credit:focus-visible {
-	outline: 2px solid var(--accent);
+	outline: 2px solid var(--blue);
 	outline-offset: 2px;
 }
 
 .track input:focus-visible {
-	outline: 2px solid var(--accent);
+	outline: 2px solid var(--blue);
 	outline-offset: -3px;
 	border-radius: 10px;
 }

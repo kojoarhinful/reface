@@ -15,6 +15,7 @@ import {
 	type Settings,
 	type WeightChoice,
 } from "../shared/settings";
+import { initDropdowns } from "./ui";
 
 const GITHUB_SANS =
 	'-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif';
@@ -561,3 +562,4 @@ loadSettings()
 		render();
 	})
 	.catch(() => showError("Could not load settings"));
+initDropdowns();

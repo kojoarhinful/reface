@@ -3,6 +3,9 @@
   <head>
     <meta charset="utf-8" />
     <title>Reface</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Syne+Mono&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="popup.css" />
   </head>
   <body>
@@ -23,38 +26,56 @@
         </button>
       </div>
 
-      <input
-        id="search"
-        class="search"
-        type="search"
-        placeholder="Search fonts"
-        spellcheck="false"
-        autocomplete="off"
-        aria-label="Search fonts"
-      />
-
-      <div class="fonts" id="fonts" role="listbox" aria-label="Font">
-        <p class="none" id="none" hidden>No fonts found</p>
-      </div>
-
-      <section class="controls">
-        <div class="group">
-          <span class="group-label" id="sizeLabel">Text size</span>
-          <div class="field" id="sizeBlock">
-            <span class="track"><input id="scale" type="range" aria-labelledby="sizeLabel" /></span>
-            <output class="field-value" id="sizeValue">100%</output>
+      <section class="props">
+        <!-- Font: click the field and the search + list float right under it -->
+        <div class="prop">
+          <span class="group-label">Font</span>
+          <div class="drop">
+            <button type="button" class="select" id="fontBtn" aria-haspopup="listbox" aria-expanded="false">
+              <span id="fontName">GitHub default</span>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            </button>
+            <div class="picker" id="picker">
+              <input
+                id="search"
+                class="search"
+                type="search"
+                placeholder="Search fonts"
+                spellcheck="false"
+                autocomplete="off"
+                aria-label="Search fonts"
+              />
+              <div class="fonts" id="fonts" role="listbox" aria-label="Font">
+                <p class="none" id="none" hidden>No fonts found</p>
+              </div>
+            </div>
           </div>
         </div>
 
-        <div class="group inline">
+
+        <!-- Weight: click the field and the options open right under it -->
+        <div class="prop">
           <span class="group-label" id="weightLabel">Text weight</span>
-          <div class="field weight">
+          <div class="drop">
+            <button type="button" class="select" id="weightBtn" aria-haspopup="menu" aria-expanded="false">
+              <span id="weightName">Regular</span>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            </button>
             <div class="seg" id="weight" role="group" aria-labelledby="weightLabel">
               <span class="seg-pill" id="weightPill" aria-hidden="true"></span>
               <button type="button" data-weight="regular">Regular</button>
               <button type="button" data-weight="medium">Medium</button>
               <button type="button" data-weight="bold">Bold</button>
             </div>
+          </div>
+        </div>
+
+        <!-- Size: the slider -->
+        <div class="prop">
+          <span class="group-label" id="sizeLabel">Text size</span>
+          <div class="field" id="sizeBlock">
+            <span class="track"><input id="scale" type="range" aria-labelledby="sizeLabel" /></span>
+            <output class="field-value" id="sizeValue">100%</output>
           </div>
         </div>
       </section>
