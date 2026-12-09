@@ -20,7 +20,7 @@ export type Settings = {
 };
 
 export const SCALE_MIN = 65;
-export const SCALE_MAX = 110;
+export const SCALE_MAX = 130;
 
 // do nothing until a font is picked
 export const DEFAULT_SETTINGS: Settings = {
