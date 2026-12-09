@@ -2,8 +2,11 @@
 
 Change the fonts on GitHub.
 
-> Currently under review in the browser stores and is not published yet.
-> Until it is approved, you can run it from this repository (see [SETUP.md](SETUP.md)).
+## Install
+
+- [Firefox Add-ons](https://addons.mozilla.org/addon/reface/)
+- Chrome is not in the Chrome Web Store yet. Run it from this repository
+  (see [SETUP.md](SETUP.md)).
 
 ## Features
 
