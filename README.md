@@ -5,8 +5,7 @@ Change the fonts on GitHub.
 ## Install
 
 - [Firefox Add-ons](https://addons.mozilla.org/addon/reface/)
-- Chrome is not in the Chrome Web Store yet. Run it from this repository
-  (see [SETUP.md](SETUP.md)).
+- Chrome: not in the Chrome Web Store yet. Clone this repo and build it (see [SETUP.md](SETUP.md)).
 
 ## Features
 
