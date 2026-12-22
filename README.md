@@ -9,8 +9,9 @@ Change the fonts on GitHub.
 
 ## Features
 
-- Separate text and code fonts, each with its own weight and size.
-- 21 bundled fonts, with more on the way.
+- Separate text and code fonts.
+- Each with its own weight and size.
+- 30 bundled fonts, with more on the way.
 - Works on github.com and gist.github.com.
 
 ## Browsers
