@@ -79,7 +79,7 @@ footer a:hover {
 	min-height: 88svh;
 	display: grid;
 	place-items: center;
-	padding: 90px 24px 30px;
+	padding: 140px 24px 30px;
 	overflow: hidden;
 }
 .brand {
@@ -203,7 +203,7 @@ h1 {
 /* read more */
 .more {
 	display: inline-flex;
-	margin: 26px auto 0;
+	margin: 44px auto 0;
 	padding: 8px 4px;
 	background: none;
 	border: 0;
@@ -233,23 +233,36 @@ h1 {
 	display: grid;
 	grid-template-rows: 0fr;
 	padding: 0 24px;
+	margin-top: 0;
 	transition:
-		grid-template-rows 0.4s ease,
-		padding 0.4s ease;
+		grid-template-rows 0.35s ease,
+		padding 0.35s ease,
+		margin-top 0.35s ease;
 }
 .story .col {
 	overflow: hidden;
 	min-height: 0;
 	visibility: hidden;
-	transition: visibility 0s 0.4s;
+	opacity: 0;
+	transform: translateY(-8px);
+	transition:
+		opacity 0.25s ease,
+		transform 0.25s ease,
+		visibility 0s 0.35s;
 }
 .story.open {
 	grid-template-rows: 1fr;
-	padding: 70px 24px 20px;
+	padding: 96px 24px 20px;
+	margin-top: calc(-1 * var(--trim, 0px));
 }
 .story.open .col {
 	visibility: visible;
-	transition-delay: 0s;
+	opacity: 1;
+	transform: none;
+	transition:
+		opacity 0.3s ease 0.08s,
+		transform 0.3s ease 0.08s,
+		visibility 0s;
 }
 .col {
 	max-width: 680px;
@@ -335,14 +348,14 @@ h1 {
 	justify-items: center;
 }
 .wall span {
-	--end: translate(var(--dx), var(--dy)) rotate(var(--r));
 	white-space: nowrap;
-	font-size: min(var(--fs), 3vw);
+	font-size: clamp(18px, 2.2vw, 28px);
+	font-size-adjust: 0.53;
 	font-weight: 500;
+	color: rgba(236, 236, 236, 0.85);
 	opacity: 0;
 	filter: blur(6px);
-	transform: translate(var(--dx), calc(var(--dy) + 28px)) rotate(var(--r))
-		scale(0.96);
+	transform: translateY(24px) scale(0.96);
 	transition:
 		opacity 0.8s ease,
 		filter 0.8s ease,
@@ -353,7 +366,7 @@ h1 {
 .wall span.in {
 	opacity: 1;
 	filter: none;
-	transform: var(--end);
+	transform: none;
 }
 .wall span:not(.in) {
 	transition-delay: 0ms;
@@ -371,6 +384,7 @@ footer p {
 
 @media (prefers-reduced-motion: reduce) {
 	.story,
+	.story .col,
 	.more svg,
 	.wall span {
 		transition: none;
@@ -378,7 +392,7 @@ footer p {
 	.wall span {
 		opacity: 1;
 		filter: none;
-		transform: var(--end);
+		transform: none;
 	}
 }
 
@@ -399,6 +413,6 @@ footer p {
 		row-gap: 26px;
 	}
 	.wall span {
-		font-size: min(var(--fs), 7vw);
+		font-size: clamp(16px, 6vw, 24px);
 	}
 }

@@ -8,46 +8,41 @@ const firefox = "https://addons.mozilla.org/addon/reface/";
 const year = new Date().getFullYear();
 
 const fonts = [
-  "Cascadia Code", "Commit Mono", "DM Mono", "Fira Code", "Geist", "Geist Mono",
-  "Google Sans Code", "IBM Plex Mono", "IBM Plex Sans", "Inconsolata",
-  "Instrument Sans", "Intel One Mono", "Inter", "JetBrains Mono", "Manrope",
-  "Monaspace Neon", "Plus Jakarta Sans", "Reddit Mono", "Roboto Mono",
-  "Source Code Pro", "Victor Mono",
+  "Geist Mono", "Google Sans Code", "Reddit Mono", "JetBrains Mono",
+  "Fira Code", "Cascadia Code", "Source Code Pro", "IBM Plex Mono",
+  "Commit Mono", "Monaspace Neon", "Victor Mono", "Inconsolata",
+  "Roboto Mono", "DM Mono", "Intel One Mono", "Inter", "Geist",
+  "IBM Plex Sans", "Manrope", "Instrument Sans", "Plus Jakarta Sans",
+  "Martian Mono", "Maple Mono", "Hack", "Space Mono", "Anonymous Pro",
+  "Atkinson Mono", "Azeret Mono", "Kode Mono", "Space Grotesk",
 ];
 
-const sans = new Set(["Geist", "IBM Plex Sans", "Instrument Sans", "Inter", "Manrope", "Plus Jakarta Sans"]);
+const sans = new Set(["Geist", "IBM Plex Sans", "Instrument Sans", "Inter", "Manrope", "Plus Jakarta Sans", "Space Grotesk"]);
 
-// not on google fonts, loaded from fontsource instead
-const external = ["Commit Mono", "Monaspace Neon"];
+// not on google fonts, loaded from fontsource instead (Hack links straight to its own css)
+const external = ["Commit Mono", "Hack", "Maple Mono", "Monaspace Neon"];
 
 const families = [
   "Caveat:wght@600",
   ...fonts
     .filter((n) => !external.includes(n))
-    .map((n) => n.replace(/ /g, "+") + (n === "Geist" ? ":wght@400;500" : ":wght@500")),
+    .map((n) => n.replace(/ /g, "+") + (n === "Geist" ? ":wght@400;500" : n === "Anonymous Pro" || n === "Space Mono" ? ":wght@400;700" : ":wght@500")),
 ];
 const googleHref = `https://fonts.googleapis.com/css2?family=${families.join("&family=")}&display=swap`;
 const fontsourceHref = (n) => `https://cdn.jsdelivr.net/npm/@fontsource/${n.toLowerCase().replace(/ /g, "-")}/500.css`;
+const externalHref = (n) => n === "Hack" ? "https://cdn.jsdelivr.net/gh/source-foundry/Hack@v3.003/build/web/hack-subset.css" : fontsourceHref(n);
 
-// same seed every build, so the wall always looks the same
-let seed = 11;
-const rnd = () => {
-  seed = (seed * 9301 + 49297) % 233280;
-  return seed / 233280;
+// stable per-font opacity, same every build
+const alphaFor = (name) => {
+  let hash = 0;
+  for (const char of name) hash = (hash * 31 + char.charCodeAt(0)) >>> 0;
+  return (0.5 + (hash % 46) / 100).toFixed(2);
 };
 
-const wall = fonts.map((name) => {
-  const size = 24 + Math.round(rnd() * 12);
-  const alpha = (0.5 + rnd() * 0.45).toFixed(2);
-  const dx = Math.round((rnd() - 0.5) * 60);
-  const dy = Math.round((rnd() - 0.5) * 20);
-  const rot = ((rnd() - 0.5) * 7).toFixed(1);
-  const kind = sans.has(name) ? "sans-serif" : "monospace";
-  return {
-    name,
-    style: `font-family:'${name}', ${kind};--fs:${size}px;color:rgba(236,236,236,${alpha});--dx:${dx}px;--dy:${dy}px;--r:${rot}deg`,
-  };
-});
+const wall = fonts.map((name) => ({
+  name,
+  style: `font-family:'${name}', ${sans.has(name) ? "sans-serif" : "monospace"};color:rgba(236,236,236,${alphaFor(name)})`,
+}));
 ---
 <!DOCTYPE html>
 <html lang="en">
@@ -64,8 +59,8 @@ const wall = fonts.map((name) => {
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href={googleHref} rel="stylesheet">
-<!-- these two aren't on google fonts. if they fail, use @font-face with our own woff2 files. -->
-{external.map((n) => <link href={fontsourceHref(n)} rel="stylesheet" />)}
+<!-- these aren't on google fonts. if they fail, use @font-face with our own woff2 files. -->
+{external.map((n) => <link href={externalHref(n)} rel="stylesheet" />)}
 </head>
 <body>
 
@@ -132,7 +127,7 @@ const wall = fonts.map((name) => {
     !calm && "IntersectionObserver" in window
       ? new IntersectionObserver(
           (entries) => {
-            const vis = entries.filter((e) => e.isIntersecting);
+            const vis = entries.filter((e) => e.isIntersecting && e.intersectionRatio >= 0.5);
             for (let i = vis.length - 1; i > 0; i--) {
               const j = Math.floor(Math.random() * (i + 1));
               [vis[i], vis[j]] = [vis[j], vis[i]];
@@ -145,7 +140,7 @@ const wall = fonts.map((name) => {
               if (!e.isIntersecting) e.target.classList.remove("in");
             });
           },
-          { threshold: 0.5, rootMargin: "0px 0px -6% 0px" },
+          { threshold: [0, 0.5] },
         )
       : null;
 
@@ -157,13 +152,22 @@ const wall = fonts.map((name) => {
   // read more / read less
   const more = document.getElementById("more");
   const story = document.getElementById("story");
+  const content = document.querySelector(".hero .content");
+  const trimHeroGap = () => {
+    if (!story.classList.contains("open")) return;
+    const gap = document.querySelector(".hero").getBoundingClientRect().bottom - content.getBoundingClientRect().bottom;
+    story.style.setProperty("--trim", `${Math.max(0, Math.round(gap))}px`);
+  };
+  window.addEventListener("resize", trimHeroGap);
   more.addEventListener("click", () => {
     const open = story.classList.toggle("open");
     more.setAttribute("aria-expanded", open);
     more.querySelector(".label").textContent = open ? "Read less" : "Read more";
     if (open) {
+      trimHeroGap();
       setTimeout(() => {
-        story.scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "start" });
+        const top = Math.round(content.getBoundingClientRect().bottom + window.scrollY);
+        window.scrollTo({ top, behavior: calm ? "auto" : "smooth" });
       }, 120);
     }
   });
